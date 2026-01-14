@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: -apple-system, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #f4f7f6; }
+        .card { background: white; padding: 40px; border-radius: 16px; width: 320px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        h3 { color: #2c3e50; margin-bottom: 5px; }
+        .amount { font-size: 24px; font-weight: bold; color: #27ae60; margin-bottom: 20px; }
+        input { width: 100%; padding: 12px; box-sizing: border-box; margin: 15px 0; border: 1.5px solid #eee; border-radius: 8px; font-size: 16px; }
+        .pay-btn { width: 100%; padding: 14px; background: #27ae60; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; transition: 0.3s; }
+        .pay-btn:disabled { background: #95a5a6; }
+        .cancel-btn { color: #e74c3c; cursor: pointer; margin-top: 20px; font-size: 14px; font-weight: 500; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h3>Total Payable</h3>
+        <div class="amount">₹<span id="display-amount">0.00</span></div>
+        <input type="text" id="vpa" placeholder="Enter UPI ID (e.g. user@okaxis)" value="test@upi">
+        <button id="main-btn" class="pay-btn" onclick="handlePay()">Pay Now</button>
+        <div class="cancel-btn" onclick="sendCancelSignal()">Cancel Payment</div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const rawAmount = params.get('amount') || 0;
+        
+        document.getElementById('display-amount').innerText = (Number(rawAmount) / 100).toFixed(2);
+
+        // --- NEW: Added missing Cancel function ---
+        function sendCancelSignal() {
+            window.parent.postMessage({ status: 'cancelled' }, '*');
+        }
+
+        async function handlePay() {
+            const btn = document.getElementById('main-btn');
+            btn.innerText = "Processing...";
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('http://localhost:8000/api/v1/payments/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ amount: Number(rawAmount), vpa: document.getElementById('vpa').value })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    btn.innerText = "Success!";
+                    setTimeout(() => {
+                        window.parent.postMessage({ status: 'success', payment_id: data.transaction_id }, '*');
+                    }, 800);
+                }
+            } catch (e) {
+                btn.innerText = "Pay Now";
+                btn.disabled = false;
+                alert("Connection failed");
+            }
+        }
+    </script>
+</body>
+</html>

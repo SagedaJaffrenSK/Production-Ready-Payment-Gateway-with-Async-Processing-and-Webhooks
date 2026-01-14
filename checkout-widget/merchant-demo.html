@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Merchant Store</title>
+    <script src="dist/gateway.js"></script>
+</head>
+<body style="text-align: center; font-family: sans-serif; padding-top: 80px; background: #fafafa;">
+    <h1>Gadget Shop</h1>
+    <div style="background: white; display: inline-block; padding: 20px; border-radius: 10px; border: 1px solid #ddd;">
+        <img src="https://via.placeholder.com/150" alt="product">
+        <h3>Smart Watch</h3>
+        <p>Price: ₹500.00</p>
+        <button id="pay-btn" style="padding: 12px 25px; background: #3498db; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">
+            Buy Now
+        </button>
+    </div>
+
+    <script>
+        const gateway = new PaymentGateway({ apiKey: 'pk_prod_888' });
+
+        document.getElementById('pay-btn').onclick = () => {
+            gateway.openCheckout({
+                amount: 50000, // 500.00 INR
+                onSuccess: (res) => {
+                    alert('Order Confirmed! ID: ' + res.payment_id);
+                    window.location.reload();
+                },
+                onDismiss: () => {
+                    console.log("User closed the window without paying.");
+                }
+            });
+        };
+    </script>
+</body>
+</html>

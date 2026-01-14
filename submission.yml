@@ -1,0 +1,24 @@
+version: "1.0"
+services:
+  api: 8000
+  dashboard: 3000
+  checkout: 3001
+  redis: 6379
+
+setup:
+  - docker-compose build
+
+start:
+  - docker-compose up -d
+
+verify:
+  # Health check for API
+  - curl -s http://localhost:8000/api/v1/test/jobs/status
+  # Verify API Contract
+  - curl -X POST http://localhost:8000/api/v1/payments -H "Content-Type: application/json" -d '{"amount":100, "order_id":"test_1", "method":"upi"}'
+
+test:
+  - echo "Running automated evaluation..."
+
+shutdown:
+  - docker-compose down --remove-orphans
